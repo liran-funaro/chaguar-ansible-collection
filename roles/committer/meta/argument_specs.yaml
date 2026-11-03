@@ -72,7 +72,7 @@ argument_specs:
         type: str
         default: 5m
         description:
-          - Timeout for the one-off C(committer init-db) state database initialization.
+          - Timeout for the one-off C(committer db init) state database initialization.
           - Passed straight through as C(--timeout), so it takes a Go duration string.
           - Creating the system tables and namespaces is quick on an idle database, but a
             YugabyteDB cluster that is still electing leaders can take appreciably longer.
@@ -888,7 +888,7 @@ argument_specs:
   bin/db_init:
     short_description: Initialize the committer state database with the committer binary
     description:
-      - Runs C(committer init-db) in the foreground against the validator's generated configuration.
+      - Runs C(committer db init) in the foreground against the validator's generated configuration.
       - Runs without tmux and without log collection, since this exits rather than staying up as a service.
     options:
       committer_bin_name: *committer_bin_name
@@ -955,7 +955,7 @@ argument_specs:
   container/db_init:
     short_description: Initialize the committer state database with the committer container
     description:
-      - Runs C(init-db) in a one-shot committer container with the validator's configuration mounted read-only.
+      - Runs C(db init) in a one-shot committer container with the validator's configuration mounted read-only.
       - The container runs to completion and removes itself.
     options:
       committer_config_file: *committer_config_file
