@@ -441,7 +441,7 @@ Build the committer binary through the shared `bin` role Go build entry point. P
 
 > Initialize the committer state database with the committer binary
 
-Runs `committer init-db` in the foreground against the validator's generated configuration. Runs without tmux and without log collection, since this exits rather than staying up as a service.
+Runs `committer db init` in the foreground against the validator's generated configuration. Runs without tmux and without log collection, since this exits rather than staying up as a service.
 
 ```yaml
 - name: Initialize the committer state database with the committer binary
@@ -452,7 +452,7 @@ Runs `committer init-db` in the foreground against the validator's generated con
     committer_component_type: "coordinator"
     # Generated config file name used by the selected component.
     committer_config_file: "config-{{ committer_component_type }}.yml"
-    # Timeout for the one-off `committer init-db` state database initialization. Passed straight through as `--timeout`, so it takes a Go duration string. Creating the system tables and namespaces is quick on an idle database, but a YugabyteDB cluster that is still electing leaders can take appreciably longer.
+    # Timeout for the one-off `committer db init` state database initialization. Passed straight through as `--timeout`, so it takes a Go duration string. Creating the system tables and namespaces is quick on an idle database, but a YugabyteDB cluster that is still electing leaders can take appreciably longer.
     committer_db_init_timeout: 5m
     # Remote config directory managed by the role.
     committer_remote_config_dir: "{{ remote_config_dir }}"
@@ -571,7 +571,7 @@ Run the container for the selected committer component, with its generated confi
 
 > Initialize the committer state database with the committer container
 
-Runs `init-db` in a one-shot committer container with the validator's configuration mounted read-only. The container runs to completion and removes itself.
+Runs `db init` in a one-shot committer container with the validator's configuration mounted read-only. The container runs to completion and removes itself.
 
 ```yaml
 - name: Initialize the committer state database with the committer container
@@ -584,7 +584,7 @@ Runs `init-db` in a one-shot committer container with the validator's configurat
     committer_container_config_dir: /config
     # Container name used by the committer container helper.
     committer_container_name: "{{ inventory_hostname }}"
-    # Timeout for the one-off `committer init-db` state database initialization. Passed straight through as `--timeout`, so it takes a Go duration string. Creating the system tables and namespaces is quick on an idle database, but a YugabyteDB cluster that is still electing leaders can take appreciably longer.
+    # Timeout for the one-off `committer db init` state database initialization. Passed straight through as `--timeout`, so it takes a Go duration string. Creating the system tables and namespaces is quick on an idle database, but a YugabyteDB cluster that is still electing leaders can take appreciably longer.
     committer_db_init_timeout: 5m
     # Fully qualified committer image.
     committer_image: "{{ committer_registry_endpoint }}/{{ committer_image_name }}:{{ committer_image_tag }}"

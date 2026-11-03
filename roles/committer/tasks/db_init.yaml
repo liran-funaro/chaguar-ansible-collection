@@ -10,7 +10,8 @@
 # SetupSystemTablesAndNamespaces over the VC's gRPC connection while starting, so simply
 # starting the network created the schema. #617 ("[BREAKING] Add CLI command for database
 # initialization") moved that into an explicit `committer init-db` command and removed the
-# implicit call, so the schema now has to be created before the components start.
+# implicit call, so the schema now has to be created before the components start. #903 then
+# renamed it to `committer db init`, keeping its flags.
 #
 # Without it the validator never finishes booting — it retries
 # `relation "ns__meta" does not exist` forever and never opens its RPC port, so the
@@ -42,7 +43,7 @@
     msg: >-
       The committer state database was NOT initialized automatically: this play only supports
       the binary and container deployment modes. Run
-      `committer init-db --config <validator config>` against
+      `committer db init --config <validator config>` against
       {{ inventory_hostname }}'s database before starting the committer, otherwise the
       validator will retry 'relation "ns__meta" does not exist' and never open its RPC port.
   when:
