@@ -42,4 +42,6 @@ load-profile:
     # address the embedded mock orderer binds to (`orderer-servers` in the runtime
     # config), which is why both are derived from the same inventory values.
     orderer-endpoints:
-      - id=0,broadcast,deliver,{{ ansible_host }}:{{ loadgen_mock_orderer_port }}
+{% for party in range(loadgen_mock_orderer_parties | int) %}
+      - id={{ party }},broadcast,deliver,{{ ansible_host }}:{{ loadgen_mock_orderer_port | int + party }}
+{% endfor %}

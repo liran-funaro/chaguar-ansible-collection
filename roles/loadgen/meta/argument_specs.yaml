@@ -518,6 +518,14 @@ argument_specs:
           - Port the embedded mock orderer listens on when C(use_mock_orderer) is set.
           - Advertised in the generated config block, so the committer sidecar dials the load generator on this port.
           - "Example: C(7050)."
+      loadgen_mock_orderer_parties: &loadgen_mock_orderer_parties
+        type: int
+        default: 1
+        description:
+          - Number of orderer parties the embedded mock orderer presents when C(use_mock_orderer) is set.
+          - Each party is one endpoint, on consecutive ports from C(loadgen_mock_orderer_port), and one party in the generated config block, so the committer sidecar connects to all of them.
+          - One mock orderer serves every party, so no orderer machines are needed.
+          - "Example: C(4)."
       loadgen_artifacts_dir: &loadgen_artifacts_dir
         type: path
         required: true
@@ -850,6 +858,7 @@ argument_specs:
       use_mock_orderer: *use_mock_orderer
       loadgen_use_mock_orderer: *loadgen_use_mock_orderer
       loadgen_mock_orderer_port: *loadgen_mock_orderer_port
+      loadgen_mock_orderer_parties: *loadgen_mock_orderer_parties
       loadgen_mock_orderer_out_block_capacity: *loadgen_mock_orderer_out_block_capacity
       remote_data_dir: *remote_data_dir
       loadgen_config_artifacts_dir: *loadgen_config_artifacts_dir
@@ -1010,6 +1019,7 @@ argument_specs:
       loadgen_artifacts_dir: *loadgen_artifacts_dir
       loadgen_config_block_file: *loadgen_config_block_file
       loadgen_mock_orderer_port: *loadgen_mock_orderer_port
+      loadgen_mock_orderer_parties: *loadgen_mock_orderer_parties
       loadgen_peer_organization_count: *loadgen_peer_organization_count
       channel_id: *channel_id
 
