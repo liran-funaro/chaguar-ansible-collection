@@ -5,7 +5,8 @@
 #
 
 {% include './sections/coordinator-client.yaml.j2' %}
-{% if loadgen_coordinator_host is not defined %}
+{% include './sections/verifier-client.yaml.j2' %}
+{% if loadgen_coordinator_host is not defined and loadgen_verifier_hosts is not defined %}
 {% if loadgen_use_mock_orderer %}
 # ---------------------------------------------------------------------------
 # Sidecar Client Settings

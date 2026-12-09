@@ -587,6 +587,16 @@ argument_specs:
           - Use it when an end-to-end measurement cannot say which of two close stages is the
             limit, since an end-to-end run only ever reports the slowest one.
           - "Example: C(committer-coordinator)."
+      loadgen_verifier_hosts: &loadgen_verifier_hosts
+        type: list
+        elements: str
+        description:
+          - Signature verifier hosts to apply load to directly, taking every other committer
+            stage and the ordering service out of the path so the verifiers' own ceiling and
+            latency can be measured.
+          - Setting it selects the verifier adapter in place of the sidecar adapter. The load
+            generator opens one stream to each host.
+          - "Example: C(['committer-verifier-1', 'committer-verifier-2'])."
       k8s_namespace: &k8s_namespace
         type: str
         description:
@@ -800,6 +810,7 @@ argument_specs:
       loadgen_config_file: *loadgen_config_file
       loadgen_use_bin: *loadgen_use_bin
       loadgen_coordinator_host: *loadgen_coordinator_host
+      loadgen_verifier_hosts: *loadgen_verifier_hosts
       loadgen_use_k8s: *loadgen_use_k8s
       loadgen_use_openshift: *loadgen_use_openshift
       loadgen_use_tls: *loadgen_use_tls

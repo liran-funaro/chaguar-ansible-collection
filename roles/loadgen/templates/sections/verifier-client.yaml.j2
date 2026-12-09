@@ -1,0 +1,40 @@
+{% if loadgen_verifier_hosts is defined %}
+# ---------------------------------------------------------------------------
+# Verifier Client Settings
+# ---------------------------------------------------------------------------
+# The presence of this section selects the verifier adapter, which opens one stream to
+# each signature verifier below, hands it the namespace policies, and submits batches
+# for verification. The ordering service, the sidecar, the coordinator, the
+# validator-committers and the database are all out of the path, so what is measured is
+# the verifiers alone, together with the load generator that feeds them.
+#
+# Use this to find the verifiers' own ceiling and latency for a signature scheme, and how
+# many verifiers a target rate needs.
+verifier-client:
+  # Endpoints of the verifiers' gRPC services. Format: host:port.
+  endpoints:
+{% for verifier_host in loadgen_verifier_hosts %}
+    - {{ hostvars[verifier_host].ansible_host }}:{{ hostvars[verifier_host].committer_rpc_port }}
+{% endfor %}
+{% if (hostvars[loadgen_verifier_hosts | first].committer_use_tls is defined) and hostvars[loadgen_verifier_hosts | first].committer_use_tls %}
+  # Define TLS options and certificate paths used for secure communication between the
+  # loadgen and the verifiers. The verifiers share one certificate authority.
+  tls:
+    # List of paths to CA certificate files for verifying server certificates.
+    ca-cert-paths:
+      - {{ loadgen_config_dir }}/tls/verifier/ca.crt
+{% if (hostvars[loadgen_verifier_hosts | first].committer_use_mtls is defined) and hostvars[loadgen_verifier_hosts | first].committer_use_mtls %}
+    # Path to the client's TLS private key file.
+    key-path: {{ loadgen_config_dir }}/tls/server.key
+    # Path to the client's TLS certificate file (public key) for authentication.
+    cert-path: {{ loadgen_config_dir }}/tls/server.crt
+    # TLS mode for verifier client connections: 'none' (no TLS), 'tls' (server auth
+    # only), or 'mtls' (mutual TLS with client cert verification).
+    mode: mtls
+{% else %}
+    # TLS mode for verifier client connections: 'none' (no TLS), 'tls' (server auth
+    # only), or 'mtls' (mutual TLS with client cert verification).
+    mode: tls
+{% endif %}
+{% endif %}
+{% endif %}

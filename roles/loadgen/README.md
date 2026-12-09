@@ -280,6 +280,10 @@ Render the Loadgen configuration file and transfer config-side support artifacts
     loadgen_use_bin: false
     # Coordinator host to apply load to directly, taking the sidecar and the ordering service out of the path so the coordinator's own ceiling can be measured. Setting it selects the coordinator adapter in place of the sidecar adapter. Use it when an end-to-end measurement cannot say which of two close stages is the limit, since an end-to-end run only ever reports the slowest one.
     loadgen_coordinator_host: "committer-coordinator"
+    # Signature verifier hosts to apply load to directly, taking every other committer stage and the ordering service out of the path so the verifiers' own ceiling and latency can be measured. Setting it selects the verifier adapter in place of the sidecar adapter. The load generator opens one stream to each host.
+    loadgen_verifier_hosts:
+      - "committer-verifier-1"
+      - "committer-verifier-2"
     # Use Kubernetes resources.
     loadgen_use_k8s: false
     # Selects the OpenShift deployment branch.
@@ -432,6 +436,8 @@ Render the Loadgen configuration file and transfer config-side support artifacts
     loadgen_use_mock_orderer: "{{ use_mock_orderer | default(false) }}"
     # Port the embedded mock orderer listens on when `use_mock_orderer` is set. Advertised in the generated config block, so the committer sidecar dials the load generator on this port.
     loadgen_mock_orderer_port: 7050
+    # Number of orderer parties the embedded mock orderer presents when `use_mock_orderer` is set. Each party is one endpoint, on consecutive ports from `loadgen_mock_orderer_port`, and one party in the generated config block, so the committer sidecar connects to all of them. One mock orderer serves every party, so no orderer machines are needed.
+    loadgen_mock_orderer_parties: 1
     # Number of cut blocks the embedded mock orderer buffers between the workload submitting them and the sidecar fetching them, which bounds the transactions in flight. The mock orderer's own default buffers tens of millions of transactions, so an overloaded committer is absorbed rather than felt: the submitted rate stays at the configured rate while only the committed rate shows the real drain rate, and end-to-end latency grows past anything the latency histogram can represent. Keep this a small multiple of `committer_sidecar_waiting_txs_limit` divided by the block size so saturation shows up as a drop in the submitted rate.
     loadgen_mock_orderer_out_block_capacity: 64
     # Base remote data directory that feeds `loadgen_remote_artifacts_dir`.
@@ -806,6 +812,8 @@ Render the minimal artifacts config and run `loadgen make-artifacts` on the load
     loadgen_config_block_file: config-block.pb.bin
     # Port the embedded mock orderer listens on when `use_mock_orderer` is set. Advertised in the generated config block, so the committer sidecar dials the load generator on this port.
     loadgen_mock_orderer_port: 7050
+    # Number of orderer parties the embedded mock orderer presents when `use_mock_orderer` is set. Each party is one endpoint, on consecutive ports from `loadgen_mock_orderer_port`, and one party in the generated config block, so the committer sidecar connects to all of them. One mock orderer serves every party, so no orderer machines are needed.
+    loadgen_mock_orderer_parties: 1
     # Number of peer organizations generated into the artifacts when `use_mock_orderer` is set. Their MSP identities endorse the namespace-creation transactions, and the generated config block requires all of them to sign, so raising this adds a signature per namespace transaction.
     loadgen_peer_organization_count: 1
     # Channel identifier rendered into generated transactions.
